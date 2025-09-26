@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Visualizador PDF + HTML</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1 class="title">Visualizador de PDF</h1>
+
+  <!-- Visor de PDF -->
+  <object class="pdfview" type="application/pdf" data="Detección y diagnóstico de fallas en motores mediante el análisis de vibraciones aplicando técnicas de inteligencia artificial.pdf">
+    <p>Tu navegador no soporta visor PDF embebido.</p>
+  </object>
+
+  <!-- Botón de conversión -->
+  <div class="actions">
+    <button id="btnConvertir">Convertir PDF a HTML</button>
+  </div>
+
+  <!-- Resultado HTML -->
+  <h2 class="subtitle">Código HTML generado</h2>
+  <iframe id="htmlView" src="" width="100%" height="650"></iframe>
+
+  <script>
+    const btn = document.getElementById("btnConvertir");
+    const iframe = document.getElementById("htmlView");
+
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      btn.textContent = "Convirtiendo…";
+
+      try {
+        const res = await fetch("/convert");
+        const data = await res.json();
+
+        if (data.ok) {
+          iframe.src = data.html + "?t=" + Date.now(); // cache-busting
+          alert("✅ Conversión lista, cargando HTML generado");
+        } else {
+          alert("❌ Error: " + (data.error || "Desconocido"));
+        }
+      } catch (e) {
+        alert("❌ Error: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Convertir PDF a HTML";
+      }
+    });
+  </script>
+</body>
+</html>
